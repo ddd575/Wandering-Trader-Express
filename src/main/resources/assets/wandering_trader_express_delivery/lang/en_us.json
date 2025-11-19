@@ -1,0 +1,52 @@
+{
+  "wandering_trader_express_delivery.configuration.title": "Wandering Trader Express Delivery Configuration",
+  "wandering_trader_express_delivery.configuration.section.wandering.trader.express.delivery.common.toml": "Common Settings",
+  "wandering_trader_express_delivery.configuration.section.wandering.trader.express.delivery.common.toml.title": "Common Configuration",
+  "config.wandering_trader_express_delivery.delivery_disappear_time": "Delivery Cooldown",
+  "config.wandering_trader_express_delivery.delivery_disappear_time.tooltip": "Delivery disappearance time (minutes), supports decimals",
+
+  "config.wandering_trader_express_delivery.intercept_chance": "Interception Chance",
+  "config.wandering_trader_express_delivery.intercept_chance.tooltip": "Interception chance (percentage)",
+  "config.wandering_trader_express_delivery.enable_debug_logs": "Enable Debug Logs",
+  "config.wandering_trader_express_delivery.enable_info_logs": "Enable Info Logs",
+  "config.wandering_trader_express_delivery.enable_warn_logs": "Enable Warn Logs",
+  "config.wandering_trader_express_delivery.enable_error_logs": "Enable Error Logs",
+  "config.wandering_trader_express_delivery.enable_debug_logs.tooltip": "Enable detailed debug logs for development and troubleshooting",
+  "config.wandering_trader_express_delivery.enable_info_logs.tooltip": "Enable info logs for general operations",
+  "config.wandering_trader_express_delivery.enable_warn_logs.tooltip": "Enable warn logs for potential issues",
+  "config.wandering_trader_express_delivery.enable_error_logs.tooltip": "Enable error logs for critical issues",
+
+  "message.wandering_trader_express_delivery.delivery_expired": "You can now call a Wandering Trader",
+  "message.wandering_trader_express_delivery.trader_left": "Wandering Trader has left",
+  "message.wandering_trader_express_delivery.trader_arrived": "Wandering Trader has arrived",
+  "message.wandering_trader_express_delivery.delivery_intercepted": "Your delivery has been intercepted! Interception point x: %d y: %d z: %d",
+  "message.wandering_trader_express_delivery.bandits_gone": "The bandits' trail can no longer be found",
+  "message.wandering_trader_express_delivery.delivery_stolen": "Your delivery has been stolen!",
+  "message.wandering_trader_express_delivery.trader_generation_failed": "Wandering Trader generation failed",
+
+  "message.wandering_trader_express_delivery.only_overworld": "Express delivery service can only be used in the Overworld",
+  "message.wandering_trader_express_delivery.need_emerald": "Emerald required to start delivery",
+  "message.wandering_trader_express_delivery.active_delivery": "Cannot call a Wandering Trader yet",
+  "message.wandering_trader_express_delivery.active_delivery_new": "You have a delivery in progress, cannot start a new one",
+  "message.wandering_trader_express_delivery.trade_list_failed": "Trade list generation failed, please try again later",
+  "message.wandering_trader_express_delivery.trade_gui_failed": "Failed to open trade interface",
+  "message.wandering_trader_express_delivery.delivery_failed": "Failed to start delivery, please try again later",
+  "message.wandering_trader_express_delivery.no_start_position": "Could not generate delivery start position",
+  "message.wandering_trader_express_delivery.rare_delivery": "The Wandering Trader has brought some good items",
+
+  "message.wandering_trader_express_delivery.moving_slow": "Crawling",
+  "message.wandering_trader_express_delivery.moving_medium": "Moving Slowly",
+  "message.wandering_trader_express_delivery.moving_fast": "Moving Quickly",
+  "message.wandering_trader_express_delivery.current_position": "Wandering Trader is %s, current coordinates: %s, remaining distance: %s",
+  "message.wandering_trader_express_delivery.trader_departed": "Wandering Trader is preparing to depart, carrying items: %s, starting coordinates: %s",
+  "message.wandering_trader_express_delivery.trader_waiting": "Wandering Trader has arrived and is waiting at x: %d y: %d z: %d",
+  "message.wandering_trader_express_delivery.bandits_waiting": "Your delivery has been intercepted! Interception point x: %d y: %d z: %d",
+  "message.wandering_trader_express_delivery.trader_loaded_waiting": "Wandering Trader has arrived and is waiting at x: %d y: %d z: %d",
+  "message.wandering_trader_express_delivery.bandits_loaded_waiting": "Your delivery has been intercepted! Interception point x: %d y: %d z: %d",
+
+  "gui.wandering_trader_express_delivery.trade_selection": "Trade Selection",
+  "gui.wandering_trader_express_delivery.trade_list_ready": "Trade List Ready",
+  "gui.wandering_trader_express_delivery.cooldown_remaining": "Cooldown: %02d:%02d",
+
+  "entity.wandering_trader_express_delivery.bandit": "Bandit"
+}

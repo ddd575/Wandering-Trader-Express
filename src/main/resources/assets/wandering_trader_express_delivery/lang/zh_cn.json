@@ -1,0 +1,52 @@
+{
+  "wandering_trader_express_delivery.configuration.title": "流浪商人快递系统配置",
+  "wandering_trader_express_delivery.configuration.section.wandering.trader.express.delivery.common.toml": "通用设置",
+  "wandering_trader_express_delivery.configuration.section.wandering.trader.express.delivery.common.toml.title": "通用配置",
+  "config.wandering_trader_express_delivery.delivery_disappear_time": "快递冷却时间",
+  "config.wandering_trader_express_delivery.delivery_disappear_time.tooltip": "快递消失时间（分钟），支持小数",
+
+  "config.wandering_trader_express_delivery.intercept_chance": "拦截概率",
+  "config.wandering_trader_express_delivery.intercept_chance.tooltip": "拦截概率（百分比）",
+  "config.wandering_trader_express_delivery.enable_debug_logs": "启用调试日志",
+  "config.wandering_trader_express_delivery.enable_info_logs": "启用信息日志",
+  "config.wandering_trader_express_delivery.enable_warn_logs": "启用警告日志",
+  "config.wandering_trader_express_delivery.enable_error_logs": "启用错误日志",
+  "config.wandering_trader_express_delivery.enable_debug_logs.tooltip": "启用详细的调试日志，用于开发和故障排除",
+  "config.wandering_trader_express_delivery.enable_info_logs.tooltip": "启用信息日志，用于一般操作",
+  "config.wandering_trader_express_delivery.enable_warn_logs.tooltip": "启用警告日志，用于潜在问题",
+  "config.wandering_trader_express_delivery.enable_error_logs.tooltip": "启用错误日志，用于关键问题",
+
+  "message.wandering_trader_express_delivery.delivery_expired": "现在可以呼叫流浪商人了",
+  "message.wandering_trader_express_delivery.trader_left": "流浪商人已离开",
+  "message.wandering_trader_express_delivery.trader_arrived": "流浪商人已到达",
+  "message.wandering_trader_express_delivery.delivery_intercepted": "您的快递已被拦截！拦截点 x: %d y: %d z: %d",
+  "message.wandering_trader_express_delivery.bandits_gone": "已经找不到劫匪的踪迹了",
+  "message.wandering_trader_express_delivery.delivery_stolen": "您的快递已被抢走！",
+  "message.wandering_trader_express_delivery.trader_generation_failed": "流浪商人生成失败",
+
+  "message.wandering_trader_express_delivery.only_overworld": "只能在主世界使用快递服务",
+  "message.wandering_trader_express_delivery.need_emerald": "需要绿宝石才能开始快递",
+  "message.wandering_trader_express_delivery.active_delivery": "现在还没法呼叫流浪商人",
+  "message.wandering_trader_express_delivery.active_delivery_new": "您有快递正在进行中，无法开始新的快递",
+  "message.wandering_trader_express_delivery.trade_list_failed": "交易列表生成失败，请稍后再试",
+  "message.wandering_trader_express_delivery.trade_gui_failed": "打开交易界面失败",
+  "message.wandering_trader_express_delivery.delivery_failed": "开始快递失败，请稍后再试",
+  "message.wandering_trader_express_delivery.no_start_position": "无法生成快递起始位置",
+  "message.wandering_trader_express_delivery.rare_delivery": "流浪商人似乎带了些好东西物品。",
+
+  "message.wandering_trader_express_delivery.moving_slow": "蠕动中",
+  "message.wandering_trader_express_delivery.moving_medium": "缓慢移动中",
+  "message.wandering_trader_express_delivery.moving_fast": "快速移动中",
+  "message.wandering_trader_express_delivery.current_position": "流浪商人正在%s，当前坐标：%s，所剩距离：%s",
+  "message.wandering_trader_express_delivery.trader_departed": "流浪商人准备出发，携带物品：%s，起始坐标：%s",
+  "message.wandering_trader_express_delivery.trader_waiting": "流浪商人已到达位置等待 x: %d y: %d z: %d",
+  "message.wandering_trader_express_delivery.bandits_waiting": "您的快递已被拦截！拦截点 x: %d y: %d z: %d",
+  "message.wandering_trader_express_delivery.trader_loaded_waiting": "流浪商人已到达位置等待 x: %d y: %d z: %d",
+  "message.wandering_trader_express_delivery.bandits_loaded_waiting": "您的快递已被拦截！拦截点 x: %d y: %d z: %d",
+
+  "gui.wandering_trader_express_delivery.trade_selection": "交易选择",
+  "gui.wandering_trader_express_delivery.trade_list_ready": "交易列表已就绪",
+  "gui.wandering_trader_express_delivery.cooldown_remaining": "刷新时间: %02d:%02d",
+
+  "entity.wandering_trader_express_delivery.bandit": "劫匪"
+}
