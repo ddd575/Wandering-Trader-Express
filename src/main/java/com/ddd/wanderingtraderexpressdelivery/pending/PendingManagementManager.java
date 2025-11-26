@@ -4,14 +4,15 @@ import com.ddd.wanderingtraderexpressdelivery.pending.management.PendingBanditEv
 import com.ddd.wanderingtraderexpressdelivery.pending.management.PendingWanderingTraderEvent;
 import com.ddd.wanderingtraderexpressdelivery.utils.CommonUtils;
 import com.ddd.wanderingtraderexpressdelivery.utils.LoggerUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -77,6 +78,8 @@ public class PendingManagementManager {
         public final BlockPos position;
         /** 稀有快递状态，true=稀有快递，false=普通快递 */
         public final boolean isRareDelivery;
+        /** 选择的物品，玩家选择的交易物品 */
+        public final ItemStack selectedItem;
 
         /**
          * 构造函数
@@ -86,12 +89,13 @@ public class PendingManagementManager {
          * @param position 生成位置
          * @param isRareDelivery 稀有快递状态
          */
-        public PendingManagementEvent(UUID playerId, long manageTime, int type, BlockPos position, boolean isRareDelivery) {
+        public PendingManagementEvent(UUID playerId, long manageTime, int type, BlockPos position, boolean isRareDelivery, ItemStack selectedItem) {
             this.playerId = playerId;
             this.manageTime = manageTime;
             this.type = type;
             this.position = position;
             this.isRareDelivery = isRareDelivery;
+            this.selectedItem = selectedItem.copy();
         }
     }
 
@@ -128,7 +132,8 @@ public class PendingManagementManager {
                     for (PendingManagementEvent event : events) {
                         // 只保存未过期的事件
                         if (event.manageTime > currentTime) {
-                            CompoundTag eventTag = createEventTag(event, currentTime);
+                            // 在 saveData 方法中，修改这一行：
+                            CompoundTag eventTag = createEventTag(event, currentTime, overworld);
                             managementList.add(eventTag);
                             totalEvents++;
 
@@ -163,7 +168,7 @@ public class PendingManagementManager {
             }
 
             // 写入文件
-            net.minecraft.nbt.NbtIo.writeCompressed(rootTag, dataFile);
+            NbtIo.writeCompressed(rootTag, dataFile);
 
             LoggerUtil.info("✅ 管理事件数据保存成功: 类型1={}个, 类型2={}个, 总计={}个事件, 拦截点={}个",
                     type1Events, type2Events, totalEvents, playerInterceptPoints.size());
@@ -177,8 +182,9 @@ public class PendingManagementManager {
 
     /**
      * 创建事件标签
+     * 新增：保存选择的物品信息
      */
-    private CompoundTag createEventTag(PendingManagementEvent event, long currentTime) {
+    private CompoundTag createEventTag(PendingManagementEvent event, long currentTime,ServerLevel level) {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("playerId", event.playerId);
         tag.putLong("relativeManageTime", event.manageTime - currentTime);
@@ -187,6 +193,11 @@ public class PendingManagementManager {
         tag.putInt("posY", event.position.getY());
         tag.putInt("posZ", event.position.getZ());
         tag.putBoolean("isRareDelivery", event.isRareDelivery);
+
+        // 保存选择的物品
+        CompoundTag itemTag = (CompoundTag) event.selectedItem.save(level.registryAccess());
+        tag.put("selectedItem", itemTag);
+
         return tag;
     }
 
@@ -219,11 +230,12 @@ public class PendingManagementManager {
 
             LoggerUtil.info("📥 开始加载待管理事件数据: 文件大小={} bytes", fileSize);
 
-            CompoundTag rootTag = net.minecraft.nbt.NbtIo.readCompressed(dataFile, NbtAccounter.unlimitedHeap());
+            CompoundTag rootTag = NbtIo.readCompressed(dataFile, NbtAccounter.unlimitedHeap());
             long currentTime = overworld.getGameTime();
 
             // 加载管理事件
-            int loadedEvents = loadManagementEvents(rootTag, currentTime);
+            // 在 loadData 方法中，修改加载管理事件的部分：
+            int loadedEvents = loadManagementEvents(rootTag, currentTime, overworld);
 
             // 加载拦截点数据
             int loadedIntercepts = loadInterceptPoints(rootTag);
@@ -247,7 +259,7 @@ public class PendingManagementManager {
     /**
      * 加载管理事件
      */
-    private int loadManagementEvents(CompoundTag rootTag, long currentTime) {
+    private int loadManagementEvents(CompoundTag rootTag, long currentTime,ServerLevel level) {
         if (!rootTag.contains("managementEvents", Tag.TAG_LIST)) {
             LoggerUtil.warn("⚠️ 数据文件中没有找到managementEvents列表");
             return 0;
@@ -263,7 +275,8 @@ public class PendingManagementManager {
 
         for (int i = 0; i < managementList.size(); i++) {
             CompoundTag eventTag = managementList.getCompound(i);
-            LoadResult result = loadSingleManagementEvent(eventTag, currentTime);
+            // 在 loadManagementEvents 方法中，修改这一行：
+            LoadResult result = loadSingleManagementEvent(eventTag, currentTime, level);
 
             switch (result) {
                 case SUCCESS -> loadedCount++;
@@ -281,8 +294,10 @@ public class PendingManagementManager {
 
     /**
      * 加载单个管理事件
+     * 新增：加载选择的物品信息
+     * 修正：使用正确的 ItemStack 解析方法
      */
-    private LoadResult loadSingleManagementEvent(CompoundTag eventTag, long currentTime) {
+    private LoadResult loadSingleManagementEvent(CompoundTag eventTag, long currentTime, ServerLevel level) {
         try {
             // 验证必要字段
             if (!eventTag.hasUUID("playerId") || !eventTag.contains("type") ||
@@ -309,6 +324,17 @@ public class PendingManagementManager {
 
             boolean isRareDelivery = eventTag.getBoolean("isRareDelivery");
 
+            // 加载选择的物品
+            ItemStack selectedItem;
+            if (eventTag.contains("selectedItem", Tag.TAG_COMPOUND)) {
+                CompoundTag itemTag = eventTag.getCompound("selectedItem");
+                selectedItem = ItemStack.parse(level.registryAccess(), itemTag).orElse(new ItemStack(Items.STONE, 1));
+            } else {
+                // 向后兼容：如果没有保存的物品，使用默认物品
+                selectedItem = new ItemStack(Items.STONE, 1);
+                LoggerUtil.warn("⚠️ 管理事件没有保存的选择物品，使用默认: 玩家={}, 类型={}", playerId, type);
+            }
+
             // 验证数据有效性
             if (relativeManageTime <= 0) {
                 LoggerUtil.debug("⏰ 跳过已过期的待管理事件: 玩家={}, 类型={}, 剩余时间={}",
@@ -322,10 +348,10 @@ public class PendingManagementManager {
             }
 
             long manageTime = currentTime + relativeManageTime;
-            addPendingManagement(playerId, manageTime, type, position, isRareDelivery);
+            addPendingManagement(playerId, manageTime, type, position, isRareDelivery, selectedItem);
 
-            LoggerUtil.debug("📥 成功加载待管理事件: 类型={}, 玩家={}, 位置={}, 剩余时间={} ticks, 稀有={}",
-                    type, playerId, position, relativeManageTime, isRareDelivery);
+            LoggerUtil.debug("📥 成功加载待管理事件: 类型={}, 玩家={}, 位置={}, 剩余时间={} ticks, 稀有={}, 物品={}",
+                    type, playerId, position, relativeManageTime, isRareDelivery, selectedItem.getDescriptionId());
 
             return LoadResult.SUCCESS;
 
@@ -400,22 +426,24 @@ public class PendingManagementManager {
      * 添加待处理管理事件
      * 修正：支持位置参数
      * 新增：支持稀有快递状态参数
+     * 新增：支持选择的物品参数
      * @param playerId 玩家UUID
      * @param manageTime 管理时间（绝对时间）
      * @param type 事件类型（1-2）
      * @param position 生成位置
      * @param isRareDelivery 稀有快递状态
+     * @param selectedItem 选择的物品
      */
-    public void addPendingManagement(UUID playerId, long manageTime, int type, BlockPos position, boolean isRareDelivery) {
+    public void addPendingManagement(UUID playerId, long manageTime, int type, BlockPos position, boolean isRareDelivery, ItemStack selectedItem) {
         if (type < 1 || type > 2) {
             LoggerUtil.warn("无效的管理事件类型: {}", type);
             return;
         }
 
-        PendingManagementEvent event = new PendingManagementEvent(playerId, manageTime, type, position, isRareDelivery);
+        PendingManagementEvent event = new PendingManagementEvent(playerId, manageTime, type, position, isRareDelivery, selectedItem);
         managementQueues.get(type).add(event);
-        LoggerUtil.debug("添加待处理管理事件: 类型={}, 玩家={}, 处理时间={}, 位置={}, 稀有快递={}",
-                type, playerId, manageTime, position, isRareDelivery);
+        LoggerUtil.debug("添加待处理管理事件: 类型={}, 玩家={}, 处理时间={}, 位置={}, 稀有快递={}, 选择物品={}",
+                type, playerId, manageTime, position, isRareDelivery, selectedItem.getDescriptionId());
     }
 
     /**
@@ -516,13 +544,13 @@ public class PendingManagementManager {
                 message = Component.translatable(
                         "message.wandering_trader_express_delivery.trader_loaded_waiting",
                         position.getX(), position.getY(), position.getZ()
-                ).withStyle(net.minecraft.ChatFormatting.YELLOW);
+                ).withStyle(ChatFormatting.YELLOW);
                 break;
             case 2: // 劫匪
                 message = Component.translatable(
                         "message.wandering_trader_express_delivery.bandits_loaded_waiting",
                         position.getX(), position.getY(), position.getZ()
-                ).withStyle(net.minecraft.ChatFormatting.RED);
+                ).withStyle(ChatFormatting.RED);
                 break;
             default:
                 return;

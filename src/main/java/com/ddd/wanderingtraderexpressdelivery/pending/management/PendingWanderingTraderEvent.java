@@ -58,8 +58,8 @@ public class PendingWanderingTraderEvent {
 
             if (isLoaded) {
                 // 位置已加载，立即生成流浪商人
-                WanderingTraderExpressDelivery.LOGGER.info("✅ 位置已加载，立即生成流浪商人，稀有状态={}", event.isRareDelivery);
-                generateDelayedWanderingTrader(event.playerId, level, event.position, currentTime, event.isRareDelivery);
+                WanderingTraderExpressDelivery.LOGGER.info("✅ 位置已加载，立即生成流浪商人，稀有状态={}, 物品={}", event.isRareDelivery, event.selectedItem.getDescriptionId());
+                generateDelayedWanderingTrader(event.playerId, level, event.position, currentTime, event.isRareDelivery, event.selectedItem);
                 return true; // 事件处理完成，需要移除
             }
         } else {
@@ -85,19 +85,22 @@ public class PendingWanderingTraderEvent {
      * 修正：使用存储的位置信息生成流浪商人
      * 修复：正确创建 DeliveryData 对象
      * 新增：支持稀有快递状态传递
+     * 新增：使用保存的选择物品
      * @param playerId 玩家UUID
      * @param level 服务器世界实例
      * @param position 生成位置
      * @param currentTime 当前时间（绝对时间）
      * @param isRareDelivery 稀有快递状态
+     * @param selectedItem 选择的物品
      */
-    private void generateDelayedWanderingTrader(UUID playerId, ServerLevel level, BlockPos position, long currentTime, boolean isRareDelivery) {
+    private void generateDelayedWanderingTrader(UUID playerId, ServerLevel level, BlockPos position, long currentTime, boolean isRareDelivery, ItemStack selectedItem) {
         try {
-            WanderingTraderExpressDelivery.LOGGER.info("👨‍💼 开始生成流浪商人: 玩家={}, 位置={}, 稀有快递={}", playerId, position, isRareDelivery);
+            WanderingTraderExpressDelivery.LOGGER.info("👨‍💼 开始生成流浪商人: 玩家={}, 位置={}, 稀有快递={}, 物品={}",
+                    playerId, position, isRareDelivery, selectedItem.getDescriptionId());
 
-            // 创建正确的 DeliveryData 对象，传递稀有状态
-            DeliveryManager.DeliveryData deliveryData = createTempDeliveryData(playerId, position, currentTime, isRareDelivery);
-            WanderingTraderExpressDelivery.LOGGER.info("📦 临时快递数据创建成功，稀有快递={}", isRareDelivery);
+            // 创建正确的 DeliveryData 对象，传递稀有状态和选择物品
+            DeliveryManager.DeliveryData deliveryData = createTempDeliveryData(playerId, position, currentTime, isRareDelivery, selectedItem);
+            WanderingTraderExpressDelivery.LOGGER.info("📦 临时快递数据创建成功，稀有快递={}, 物品={}", isRareDelivery, selectedItem.getDescriptionId());
 
             // 检查拦截管理器是否可用
             if (WanderingTraderExpressDelivery.interceptManager == null) {
@@ -106,12 +109,14 @@ public class PendingWanderingTraderEvent {
             }
 
             // 调用拦截管理器生成流浪商人
-            WanderingTraderExpressDelivery.LOGGER.info("🔄 调用拦截管理器生成流浪商人，稀有快递={}", isRareDelivery);
+            WanderingTraderExpressDelivery.LOGGER.info("🔄 调用拦截管理器生成流浪商人，稀有快递={}, 物品={}", isRareDelivery, selectedItem.getDescriptionId());
             WanderingTraderExpressDelivery.interceptManager.spawnWanderingTrader(deliveryData);
 
-            WanderingTraderExpressDelivery.LOGGER.info("✅ 流浪商人生成调用完成: 玩家={}, 位置={}, 稀有快递={}", playerId, position, isRareDelivery);
+            WanderingTraderExpressDelivery.LOGGER.info("✅ 流浪商人生成调用完成: 玩家={}, 位置={}, 稀有快递={}, 物品={}",
+                    playerId, position, isRareDelivery, selectedItem.getDescriptionId());
         } catch (Exception e) {
-            WanderingTraderExpressDelivery.LOGGER.error("💥 生成流浪商人时异常: 玩家={}, 位置={}, 稀有快递={}", playerId, position, isRareDelivery, e);
+            WanderingTraderExpressDelivery.LOGGER.error("💥 生成流浪商人时异常: 玩家={}, 位置={}, 稀有快递={}, 物品={}",
+                    playerId, position, isRareDelivery, selectedItem.getDescriptionId(), e);
         }
     }
 
@@ -119,20 +124,22 @@ public class PendingWanderingTraderEvent {
      * 创建临时快递数据
      * 修正：正确创建 DeliveryData 对象，修复类型转换错误
      * 新增：支持稀有快递状态参数
+     * 新增：支持选择物品参数
      * @param playerId 玩家UUID
      * @param position 生成位置
      * @param currentTime 当前时间（绝对时间）
      * @param isRareDelivery 稀有快递状态
+     * @param selectedItem 选择的物品
      * @return 临时快递数据对象
      */
-    private DeliveryManager.DeliveryData createTempDeliveryData(UUID playerId, BlockPos position, long currentTime, boolean isRareDelivery) {
+    private DeliveryManager.DeliveryData createTempDeliveryData(UUID playerId, BlockPos position, long currentTime, boolean isRareDelivery, ItemStack selectedItem) {
         // 计算消失时间（使用快递消失时间的一半）
         long disappearTicks = Config.minutesToTicks(Config.getHalfDeliveryDisappearTime());
 
-        // 创建 DeliveryData 对象，传递稀有状态
+        // 创建 DeliveryData 对象，传递稀有状态和选择物品
         return new DeliveryManager.DeliveryData(
                 playerId,                                    // UUID playerId
-                new ItemStack(Items.STONE),                  // ItemStack selectedItem (占位符)
+                selectedItem,                                // ItemStack selectedItem (使用保存的物品)
                 position,                                    // BlockPos destination
                 currentTime,                                 // long generationTime (开始时间)
                 disappearTicks,                             // long relativeDisappearTicks (相对消失时间)

@@ -6,6 +6,7 @@ import com.ddd.wanderingtraderexpressdelivery.delivery.DeliveryMovement;
 import com.ddd.wanderingtraderexpressdelivery.utils.LoggerUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import java.util.UUID;
 
@@ -23,6 +24,8 @@ public class TimeCalculator {
 
     // 快递移动处理间隔：每5秒处理一次（100 ticks）
     private static final long DELIVERY_PROCESS_INTERVAL = 100;
+    // 初始处理延迟（5 tick）
+    private static final long INITIAL_DELAY = 5;
 
     public TimeCalculator() {
         // 构造函数
@@ -33,9 +36,6 @@ public class TimeCalculator {
      */
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
-        // 获取服务器
-        if (event.getServer() == null) return;
-
         // 获取主世界
         ServerLevel overworld = event.getServer().overworld();
         if (overworld == null) return;
@@ -53,6 +53,25 @@ public class TimeCalculator {
             processDeliveryMovements(overworld);
             lastDeliveryProcessTime = currentTime;
         }
+    }
+
+    /**
+     * 服务器停止事件监听 - 重置时间变量
+     */
+    @SubscribeEvent
+    public void onServerStopped(ServerStoppedEvent event) {
+        resetTimeVariables();
+        LoggerUtil.info("⏰ 时间计算器已重置");
+    }
+
+    /**
+     * 重置时间变量W
+     */
+    public void resetTimeVariables() {
+        lastProcessTime = 0;
+        lastDeliveryProcessTime = 0;
+        LoggerUtil.debug("时间计算器变量已重置: lastProcessTime={}, lastDeliveryProcessTime={}",
+                lastProcessTime, lastDeliveryProcessTime);
     }
 
     /**

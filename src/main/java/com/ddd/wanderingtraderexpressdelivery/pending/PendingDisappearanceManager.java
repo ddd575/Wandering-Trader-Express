@@ -465,4 +465,21 @@ public class PendingDisappearanceManager {
 
         LoggerUtil.info("🗑️ 已清除非持久化消失事件数据");
     }
+
+    /**
+     * 清空所有数据
+     */
+    public void clearAllData() {
+        LoggerUtil.info("🗑️ 清空消失事件管理器所有数据");
+
+        // 清空所有队列
+        for (CopyOnWriteArrayList<PendingDisappearanceEvent> queue : disappearanceQueues.values()) {
+            queue.clear();
+        }
+
+        // 清空实体数据
+        playerEntityData.clear();
+
+        LoggerUtil.info("✅ 消失事件管理器所有数据已清空");
+    }
 }

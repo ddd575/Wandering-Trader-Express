@@ -6,6 +6,7 @@ import com.ddd.wanderingtraderexpressdelivery.utils.CommonUtils;
 import com.ddd.wanderingtraderexpressdelivery.utils.LoggerUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -242,9 +243,13 @@ public class DeliveryManager {
             );
         }
 
-        // 判断是否被拦截（稀有快递拦截概率+50%）
+        // 判断是否被拦截（稀有快递拦截概率+30%）
         boolean isIntercepted = checkInterception(isRareDelivery);
         BlockPos interceptPoint = null;
+
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            isIntercepted = false;
+        }
 
         // 如果被拦截，生成拦截点
         if (isIntercepted) {
@@ -254,7 +259,7 @@ public class DeliveryManager {
             if (interceptPoint == null) {
                 player.displayClientMessage(
                         Component.translatable("message.wandering_trader_express_delivery.delivery_stolen")
-                                .withStyle(net.minecraft.ChatFormatting.RED),
+                                .withStyle(net.minecraft.ChatFormatting.BLUE),
                         false
                 );
                 isIntercepted = false; // 取消拦截状态
@@ -325,7 +330,7 @@ public class DeliveryManager {
         int baseChance = Config.getInterceptChance();
         int actualChance = baseChance;
 
-        if (isRareDelivery) {
+        if (isRareDelivery && baseChance !=0) {
             actualChance = Math.min(100, baseChance + 30); // 拦截概率+30%，不超过100%
             LoggerUtil.info("稀有快递拦截概率: 基础={}%, 实际={}%", baseChance, actualChance);
         }
@@ -494,7 +499,7 @@ public class DeliveryManager {
      */
     private BlockPos findInterceptPointDownwards(ServerLevel level, BlockPos point2, int playerY) {
         // 从点2的Y坐标开始向下搜索，直到世界底部或玩家Y-20（避免搜太深）
-        int startY = point2.getY();
+        int startY = point2.getY()+30;
         int minY = Math.max(level.getMinBuildHeight(), playerY - 20);
 
         for (int y = startY; y >= minY; y--) {
@@ -608,7 +613,7 @@ public class DeliveryManager {
             WanderingTraderExpressDelivery.interceptManager.spawnWanderingTrader(delivery);
         } else {
             // 注册待处理事件 - 修正：使用快递消失时间的一半作为待处理时间，传递稀有状态
-            registerPendingManagement(delivery.playerId, level.getGameTime(), 1, delivery.destination, delivery.isRareDelivery);
+            registerPendingManagement(delivery.playerId, level.getGameTime(), 1, delivery.destination, delivery.isRareDelivery, delivery.selectedItem);
 
             // ✅ 新增：发送等待消息给玩家
             sendWaitingMessage(delivery.playerId, 1, delivery.destination);
@@ -647,7 +652,7 @@ public class DeliveryManager {
             sendInterceptMessage(delivery.playerId, delivery.interceptPoint, false);
         } else {
             // 注册待处理事件 - 修正：使用快递消失时间的一半作为待处理时间，传递稀有状态
-            registerPendingManagement(delivery.playerId, level.getGameTime(), 2, delivery.interceptPoint, delivery.isRareDelivery);
+            registerPendingManagement(delivery.playerId, level.getGameTime(), 2, delivery.interceptPoint, delivery.isRareDelivery, delivery.selectedItem);
 
             // ✅ 新增：发送劫匪等待消息给玩家
             sendWaitingMessage(delivery.playerId, 2, delivery.interceptPoint);
@@ -663,23 +668,25 @@ public class DeliveryManager {
      * 注册待处理管理事件
      * 修正：使用快递消失时间的一半作为待处理时间，并存储位置信息
      * 新增：支持存储稀有快递状态用于后续生成
+     * 新增：支持存储选择的物品用于后续生成
      * @param playerId 玩家UUID
      * @param currentTime 当前时间（绝对时间）
      * @param type 事件类型（1-2）
      * @param position 生成位置
      * @param isRareDelivery 稀有快递状态
+     * @param selectedItem 选择的物品
      */
-    private void registerPendingManagement(UUID playerId, long currentTime, int type, BlockPos position, boolean isRareDelivery) {
+    private void registerPendingManagement(UUID playerId, long currentTime, int type, BlockPos position, boolean isRareDelivery, ItemStack selectedItem) {
         // 修正：使用快递消失时间的一半作为待处理时间
         double pendingTimeMinutes = Config.getHalfDeliveryDisappearTime();
         long manageTime = currentTime + Config.minutesToTicks(pendingTimeMinutes);
 
         WanderingTraderExpressDelivery.pendingManagementManager.addPendingManagement(
-                playerId, manageTime, type, position, isRareDelivery
+                playerId, manageTime, type, position, isRareDelivery, selectedItem
         );
 
-        LoggerUtil.info("注册待管理事件: 类型={}, 玩家={}, 位置={}, 处理时间={} ticks ({}分钟), 稀有快递={}",
-                type, playerId, position, Config.minutesToTicks(pendingTimeMinutes), pendingTimeMinutes, isRareDelivery);
+        LoggerUtil.info("注册待管理事件: 类型={}, 玩家={}, 位置={}, 处理时间={} ticks ({}分钟), 稀有快递={}, 物品={}",
+                type, playerId, position, Config.minutesToTicks(pendingTimeMinutes), pendingTimeMinutes, isRareDelivery, selectedItem.getDescriptionId());
     }
 
     /**
@@ -719,6 +726,8 @@ public class DeliveryManager {
     public void removePlayerDelivery(UUID playerId) {
         // 移除活跃快递数据
         activeDeliveries.remove(playerId);
+        // 清理交易价格信息
+        WanderingTraderExpressDelivery.tradePriceManager.removePlayerTradePrice(playerId);
         LoggerUtil.info("完全移除玩家快递（包括冷却）: 玩家={}", playerId);
     }
 

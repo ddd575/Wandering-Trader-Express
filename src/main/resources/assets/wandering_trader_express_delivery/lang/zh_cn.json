@@ -7,6 +7,14 @@
 
   "config.wandering_trader_express_delivery.intercept_chance": "拦截概率",
   "config.wandering_trader_express_delivery.intercept_chance.tooltip": "拦截概率（百分比）",
+  "config.wandering_trader_express_delivery.bandit_min_count": "劫匪最小生成数量",
+  "config.wandering_trader_express_delivery.bandit_min_count.tooltip": "劫匪最小生成数量",
+  "config.wandering_trader_express_delivery.bandit_max_count": "劫匪最大生成数量",
+  "config.wandering_trader_express_delivery.bandit_max_count.tooltip": "劫匪最大生成数量",
+  "config.wandering_trader_express_delivery.bandit_mob_pool": "劫匪MOB池",
+  "config.wandering_trader_express_delivery.bandit_mob_pool.tooltip": "劫匪MOB池配置，格式: modid:entity_id,权重,是否发光\n示例:\n minecraft:pillager,40,true\n youmod:your_bandit,50,true",
+  "config.wandering_trader_express_delivery.reload_mob_pool_on_spawn": "重载MOB池配置",
+  "config.wandering_trader_express_delivery.reload_mob_pool_on_spawn.tooltip": "是否在每次生成劫匪时重载MOB池配置",
   "config.wandering_trader_express_delivery.enable_debug_logs": "启用调试日志",
   "config.wandering_trader_express_delivery.enable_info_logs": "启用信息日志",
   "config.wandering_trader_express_delivery.enable_warn_logs": "启用警告日志",
@@ -21,7 +29,7 @@
   "message.wandering_trader_express_delivery.trader_arrived": "流浪商人已到达",
   "message.wandering_trader_express_delivery.delivery_intercepted": "您的快递已被拦截！拦截点 x: %d y: %d z: %d",
   "message.wandering_trader_express_delivery.bandits_gone": "已经找不到劫匪的踪迹了",
-  "message.wandering_trader_express_delivery.delivery_stolen": "您的快递已被抢走！",
+  "message.wandering_trader_express_delivery.delivery_stolen": "流浪商人从劫匪的手中逃掉了！",
   "message.wandering_trader_express_delivery.trader_generation_failed": "流浪商人生成失败",
 
   "message.wandering_trader_express_delivery.only_overworld": "只能在主世界使用快递服务",
@@ -32,7 +40,7 @@
   "message.wandering_trader_express_delivery.trade_gui_failed": "打开交易界面失败",
   "message.wandering_trader_express_delivery.delivery_failed": "开始快递失败，请稍后再试",
   "message.wandering_trader_express_delivery.no_start_position": "无法生成快递起始位置",
-  "message.wandering_trader_express_delivery.rare_delivery": "流浪商人似乎带了些好东西物品。",
+  "message.wandering_trader_express_delivery.rare_delivery": "流浪商人似乎带了些好东西。",
 
   "message.wandering_trader_express_delivery.moving_slow": "蠕动中",
   "message.wandering_trader_express_delivery.moving_medium": "缓慢移动中",
@@ -47,6 +55,10 @@
   "gui.wandering_trader_express_delivery.trade_selection": "交易选择",
   "gui.wandering_trader_express_delivery.trade_list_ready": "交易列表已就绪",
   "gui.wandering_trader_express_delivery.cooldown_remaining": "刷新时间: %02d:%02d",
+  "gui.wandering_trader_express_delivery.minimum_price": "最低价格：",
+  "gui.wandering_trader_express_delivery.trade_requirement": "需求: %s",
+  "gui.wandering_trader_express_delivery.trade_requirement_and": "和: %s",
+  "gui.wandering_trader_express_delivery.trade_max_uses": "最大交易: %s次",
 
   "entity.wandering_trader_express_delivery.bandit": "劫匪"
 }

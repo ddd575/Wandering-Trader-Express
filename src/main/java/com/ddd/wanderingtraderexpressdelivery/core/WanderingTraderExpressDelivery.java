@@ -6,6 +6,7 @@ import com.ddd.wanderingtraderexpressdelivery.manager.*;
 import com.ddd.wanderingtraderexpressdelivery.pending.PendingDisappearanceManager;
 import com.ddd.wanderingtraderexpressdelivery.pending.PendingManagementManager;
 import com.ddd.wanderingtraderexpressdelivery.utils.EntityDeathListener;
+import com.ddd.wanderingtraderexpressdelivery.utils.LoggerUtil;
 import com.ddd.wanderingtraderexpressdelivery.utils.PlayerLoginListener;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
@@ -43,6 +44,7 @@ public class WanderingTraderExpressDelivery {
     public static PendingManagementManager pendingManagementManager;
     public static TimeCalculator timeCalculator;
     public static EntityDeathListener entityDeathListener;
+    public static TradePriceManager tradePriceManager;
 
     // 服务器实例
     private MinecraftServer server;
@@ -81,6 +83,7 @@ public class WanderingTraderExpressDelivery {
         interceptManager = new InterceptManager();
         eventHandler = new EventHandler();
         entityDeathListener = new EntityDeathListener();
+        tradePriceManager = new TradePriceManager(); // 新增
 
         LOGGER.info("所有管理器初始化完成");
     }
@@ -114,10 +117,23 @@ public class WanderingTraderExpressDelivery {
     public void onServerStarting(ServerStartingEvent event) {
         this.server = event.getServer();
 
+        // 在加载数据之前清空所有数据
+        LoggerUtil.info("🧹 清空所有管理器数据...");
+        clearAllManagerData();
+
+        // 初始化MOB配置管理器
+        LOGGER.info("🎯 初始化劫匪MOB配置...");
+        MobConfigManager.initializeMobPool();
+        LoggerUtil.info(MobConfigManager.getMobPoolInfo());
+
         // 先清理可能损坏的数据文件
         LOGGER.info("🧹 清理损坏的数据文件...");
         deliveryManager.cleanupCorruptedData();
         tradeManager.cleanupCorruptedData();
+
+        // 加载交易价格数据 - 新增
+        LOGGER.info("📥 加载交易价格数据...");
+        tradePriceManager.loadData();
 
         // 先加载交易列表数据
         LOGGER.info("📥 加载交易列表数据...");
@@ -142,6 +158,11 @@ public class WanderingTraderExpressDelivery {
      */
     @SubscribeEvent
     public void onServerStopped(ServerStoppedEvent event) {
+
+        // 保存交易价格数据 - 新增
+        LOGGER.info("📥 保存交易价格数据...");
+        tradePriceManager.saveData();
+
         // 先保存基础数据
         LOGGER.info("💾 保存交易列表数据...");
         tradeManager.saveData();
@@ -176,5 +197,31 @@ public class WanderingTraderExpressDelivery {
      */
     public MinecraftServer getServer() {
         return server;
+    }
+
+    /**
+     * 清空所有管理器数据
+     */
+    private void clearAllManagerData() {
+        try {
+            // 清空消失事件管理器数据
+            pendingDisappearanceManager.clearAllData();
+
+            // 清空管理事件管理器数据
+            pendingManagementManager.clearAllData();
+
+            // 清空交易管理器数据
+            tradeManager.clearTradeData();
+
+            // 清空快递管理器数据
+            deliveryManager.activeDeliveries.clear();
+
+            // 新增：清空交易价格管理器数据
+            tradePriceManager.clearAllData();
+
+            LoggerUtil.info("✅ 所有管理器数据已清空");
+        } catch (Exception e) {
+            LoggerUtil.error("❌ 清空管理器数据时发生错误", e);
+        }
     }
 }

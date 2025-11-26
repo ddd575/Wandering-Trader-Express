@@ -58,8 +58,8 @@ public class PendingBanditEvent {
 
             if (isLoaded) {
                 // 位置已加载，立即生成劫匪
-                WanderingTraderExpressDelivery.LOGGER.info("✅ 位置已加载，立即生成劫匪，稀有状态={}", event.isRareDelivery);
-                generateBandits(event.playerId, level, event.position, currentTime, event.isRareDelivery);
+                WanderingTraderExpressDelivery.LOGGER.info("✅ 位置已加载，立即生成劫匪，稀有状态={}, 物品={}", event.isRareDelivery, event.selectedItem.getDescriptionId());
+                generateBandits(event.playerId, level, event.position, currentTime, event.isRareDelivery, event.selectedItem);
                 return true; // 事件处理完成，需要移除
             }
         } else {
@@ -85,14 +85,17 @@ public class PendingBanditEvent {
      * 修正：使用存储的位置信息生成劫匪
      * 修复：确保拦截点正确传递到 DeliveryData
      * 新增：传递稀有快递状态
+     * 新增：使用保存的选择物品
      * @param playerId 玩家UUID
      * @param level 服务器世界实例
      * @param interceptPoint 拦截点位置
      * @param currentTime 当前时间（绝对时间）
      * @param isRareDelivery 稀有快递状态
+     * @param selectedItem 选择的物品
      */
-    private void generateBandits(UUID playerId, ServerLevel level, BlockPos interceptPoint, long currentTime, boolean isRareDelivery) {
-        WanderingTraderExpressDelivery.LOGGER.info("开始生成劫匪: 玩家={}, 拦截点={}, 稀有快递={}", playerId, interceptPoint, isRareDelivery);
+    private void generateBandits(UUID playerId, ServerLevel level, BlockPos interceptPoint, long currentTime, boolean isRareDelivery, ItemStack selectedItem) {
+        WanderingTraderExpressDelivery.LOGGER.info("开始生成劫匪: 玩家={}, 拦截点={}, 稀有快递={}, 物品={}",
+                playerId, interceptPoint, isRareDelivery, selectedItem.getDescriptionId());
 
         // 验证拦截点不为null
         if (interceptPoint == null) {
@@ -101,15 +104,18 @@ public class PendingBanditEvent {
         }
 
         try {
-            // 创建临时快递数据，传递稀有状态
-            DeliveryManager.DeliveryData tempDelivery = createTempDeliveryData(playerId, interceptPoint, currentTime, isRareDelivery);
+            // 创建临时快递数据，传递稀有状态和选择物品
+            DeliveryManager.DeliveryData tempDelivery = createTempDeliveryData(playerId, interceptPoint, currentTime, isRareDelivery, selectedItem);
 
-            WanderingTraderExpressDelivery.LOGGER.info("调用拦截管理器生成劫匪: 拦截点={}, 稀有快递={}", tempDelivery.interceptPoint, isRareDelivery);
+            WanderingTraderExpressDelivery.LOGGER.info("调用拦截管理器生成劫匪: 拦截点={}, 稀有快递={}, 物品={}",
+                    tempDelivery.interceptPoint, isRareDelivery, selectedItem.getDescriptionId());
             WanderingTraderExpressDelivery.interceptManager.spawnBandits(tempDelivery);
 
-            WanderingTraderExpressDelivery.LOGGER.info("延迟劫匪生成成功: 玩家={}, 位置={}, 稀有快递={}", playerId, interceptPoint, isRareDelivery);
+            WanderingTraderExpressDelivery.LOGGER.info("延迟劫匪生成成功: 玩家={}, 位置={}, 稀有快递={}, 物品={}",
+                    playerId, interceptPoint, isRareDelivery, selectedItem.getDescriptionId());
         } catch (Exception e) {
-            WanderingTraderExpressDelivery.LOGGER.error("生成劫匪时异常: 玩家={}, 位置={}, 稀有快递={}", playerId, interceptPoint, isRareDelivery, e);
+            WanderingTraderExpressDelivery.LOGGER.error("生成劫匪时异常: 玩家={}, 位置={}, 稀有快递={}, 物品={}",
+                    playerId, interceptPoint, isRareDelivery, selectedItem.getDescriptionId(), e);
         }
     }
 
@@ -117,17 +123,19 @@ public class PendingBanditEvent {
      * 创建临时快递数据
      * 修正：修复 DeliveryData 构造函数参数，确保interceptPoint被正确设置
      * 修改：添加isRareDelivery参数，传递稀有状态
+     * 新增：添加selectedItem参数，传递选择物品
      * @param playerId 玩家UUID
      * @param interceptPoint 拦截点位置
      * @param currentTime 当前时间（绝对时间）
      * @param isRareDelivery 稀有快递状态
+     * @param selectedItem 选择的物品
      * @return 临时快递数据对象
      */
-    private DeliveryManager.DeliveryData createTempDeliveryData(UUID playerId, BlockPos interceptPoint, long currentTime, boolean isRareDelivery) {
-        // 创建 DeliveryData 对象，传递稀有状态
+    private DeliveryManager.DeliveryData createTempDeliveryData(UUID playerId, BlockPos interceptPoint, long currentTime, boolean isRareDelivery, ItemStack selectedItem) {
+        // 创建 DeliveryData 对象，传递稀有状态和选择物品
         DeliveryManager.DeliveryData deliveryData = new DeliveryManager.DeliveryData(
                 playerId,
-                new ItemStack(Items.STONE),
+                selectedItem, // 使用保存的物品
                 interceptPoint, // 使用拦截点作为目的地
                 currentTime, // 开始时间（绝对时间）
                 Config.minutesToTicks(Config.getHalfDeliveryDisappearTime()), // 相对消失时间（使用快递消失时间的一半）
@@ -138,11 +146,12 @@ public class PendingBanditEvent {
         // 确保interceptPoint字段被正确设置
         deliveryData.interceptPoint = interceptPoint;
 
-        WanderingTraderExpressDelivery.LOGGER.debug("创建临时快递数据: 玩家={}, 拦截点={}, 设置后的拦截点={}, 稀有快递={}",
-                playerId, interceptPoint, deliveryData.interceptPoint, isRareDelivery);
+        WanderingTraderExpressDelivery.LOGGER.debug("创建临时快递数据: 玩家={}, 拦截点={}, 设置后的拦截点={}, 稀有快递={}, 物品={}",
+                playerId, interceptPoint, deliveryData.interceptPoint, isRareDelivery, selectedItem.getDescriptionId());
 
         return deliveryData;
     }
+
 
     /**
      * 获取玩家当前位置（用于调试）

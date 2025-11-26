@@ -2,11 +2,19 @@
   "wandering_trader_express_delivery.configuration.title": "Wandering Trader Express Delivery Configuration",
   "wandering_trader_express_delivery.configuration.section.wandering.trader.express.delivery.common.toml": "Common Settings",
   "wandering_trader_express_delivery.configuration.section.wandering.trader.express.delivery.common.toml.title": "Common Configuration",
-  "config.wandering_trader_express_delivery.delivery_disappear_time": "Delivery Cooldown",
+  "config.wandering_trader_express_delivery.delivery_disappear_time": "Delivery Disappearance Time",
   "config.wandering_trader_express_delivery.delivery_disappear_time.tooltip": "Delivery disappearance time (minutes), supports decimals",
 
   "config.wandering_trader_express_delivery.intercept_chance": "Interception Chance",
   "config.wandering_trader_express_delivery.intercept_chance.tooltip": "Interception chance (percentage)",
+  "config.wandering_trader_express_delivery.bandit_min_count": "Bandit Min Count",
+  "config.wandering_trader_express_delivery.bandit_min_count.tooltip": "Bandit minimum spawn count",
+  "config.wandering_trader_express_delivery.bandit_max_count": "Bandit Max Count",
+  "config.wandering_trader_express_delivery.bandit_max_count.tooltip": "Bandit maximum spawn count",
+  "config.wandering_trader_express_delivery.bandit_mob_pool": "Bandit Mob Pool",
+  "config.wandering_trader_express_delivery.bandit_mob_pool.tooltip": "Bandit mob pool configuration, format: modid:entity_id,weight,glowing\nExample:\n minecraft:pillager,40,true\n youmod:your_bandit,50,true",
+  "config.wandering_trader_express_delivery.reload_mob_pool_on_spawn": "Reload Mob Pool On Spawn",
+  "config.wandering_trader_express_delivery.reload_mob_pool_on_spawn.tooltip": "Whether to reload the mob pool configuration every time bandits are spawned",
   "config.wandering_trader_express_delivery.enable_debug_logs": "Enable Debug Logs",
   "config.wandering_trader_express_delivery.enable_info_logs": "Enable Info Logs",
   "config.wandering_trader_express_delivery.enable_warn_logs": "Enable Warn Logs",
@@ -21,7 +29,7 @@
   "message.wandering_trader_express_delivery.trader_arrived": "Wandering Trader has arrived",
   "message.wandering_trader_express_delivery.delivery_intercepted": "Your delivery has been intercepted! Interception point x: %d y: %d z: %d",
   "message.wandering_trader_express_delivery.bandits_gone": "The bandits' trail can no longer be found",
-  "message.wandering_trader_express_delivery.delivery_stolen": "Your delivery has been stolen!",
+  "message.wandering_trader_express_delivery.delivery_stolen": "The wandering trader escaped the bandits!",
   "message.wandering_trader_express_delivery.trader_generation_failed": "Wandering Trader generation failed",
 
   "message.wandering_trader_express_delivery.only_overworld": "Express delivery service can only be used in the Overworld",
@@ -47,6 +55,10 @@
   "gui.wandering_trader_express_delivery.trade_selection": "Trade Selection",
   "gui.wandering_trader_express_delivery.trade_list_ready": "Trade List Ready",
   "gui.wandering_trader_express_delivery.cooldown_remaining": "Cooldown: %02d:%02d",
+  "gui.wandering_trader_express_delivery.minimum_price": "Minimum Price:",
+  "gui.wandering_trader_express_delivery.trade_requirement": "Requirement: %s",
+  "gui.wandering_trader_express_delivery.trade_requirement_and": "And: %s",
+  "gui.wandering_trader_express_delivery.trade_max_uses": "Max Trades: %s",
 
   "entity.wandering_trader_express_delivery.bandit": "Bandit"
 }
