@@ -100,6 +100,13 @@ public class MobConfigManager {
                 return null;
             }
 
+            // 检查注册名是否匹配
+            ResourceLocation actualKey = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
+            if (actualKey == null || !actualKey.equals(resourceLocation)) {
+                LoggerUtil.warn("实体类型注册名不匹配: 输入={}, 实际={}", entityId, actualKey);
+                return null;
+            }
+
             // 简单检查：尝试转换为Mob类型
             try {
                 @SuppressWarnings("unchecked")
@@ -123,10 +130,8 @@ public class MobConfigManager {
         String[] defaultMobs = {
                 "minecraft:pillager,40,true",
                 "minecraft:vindicator,30,true",
-                "minecraft:witch,20,false",
-                "minecraft:evoker,10,true",
-                "minecraft:zombie,15,true",
-                "minecraft:skeleton,15,true"
+                "minecraft:witch,20,true",
+                "minecraft:evoker,10,true"
         };
 
         for (String configStr : defaultMobs) {
@@ -262,31 +267,6 @@ public class MobConfigManager {
     }
 
     /**
-     * 获取推荐的Mob列表（用于配置提示）
-     */
-    public static List<String> getRecommendedMobs() {
-        return Arrays.asList(
-                "minecraft:pillager",      // 掠夺者
-                "minecraft:vindicator",    // 卫道士
-                "minecraft:witch",         // 女巫
-                "minecraft:evoker",        // 唤魔者
-                "minecraft:zombie",        // 僵尸
-                "minecraft:skeleton",      // 骷髅
-                "minecraft:creeper",       // 苦力怕
-                "minecraft:enderman",      // 末影人
-                "minecraft:blaze",         // 烈焰人
-                "minecraft:ghast",         // 恶魂
-                "minecraft:magma_cube",    // 岩浆怪
-                "minecraft:phantom",       // 幻翼
-                "minecraft:drowned",       // 溺尸
-                "minecraft:husk",          // 尸壳
-                "minecraft:stray",         // 流浪者
-                "minecraft:guardian",      // 守卫者
-                "minecraft:elder_guardian" // 远古守卫者
-        );
-    }
-
-    /**
      * 清理MOB池
      */
     public static void clearMobPool() {
@@ -296,25 +276,4 @@ public class MobConfigManager {
         LoggerUtil.info("已清空MOB池");
     }
 
-    /**
-     * 调试方法：打印所有可用的Mob类型
-     */
-    public static void debugAvailableMobs() {
-        LoggerUtil.info("开始扫描所有可用的Mob类型...");
-        int mobCount = 0;
-        int totalCount = 0;
-
-        for (EntityType<?> entityType : BuiltInRegistries.ENTITY_TYPE) {
-            totalCount++;
-            if (Mob.class.isAssignableFrom(entityType.getBaseClass())) {
-                mobCount++;
-                ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
-                if (key != null) {
-                    LoggerUtil.debug("可用Mob: {} -> {}", key.toString(), entityType.getBaseClass().getSimpleName());
-                }
-            }
-        }
-
-        LoggerUtil.info("Mob扫描完成: 找到 {}/{} 个Mob类型", mobCount, totalCount);
-    }
 }

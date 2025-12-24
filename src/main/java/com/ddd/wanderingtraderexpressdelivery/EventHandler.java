@@ -1,8 +1,14 @@
 package com.ddd.wanderingtraderexpressdelivery;
 
+import com.ddd.wanderingtraderexpressdelivery.core.Config;
 import com.ddd.wanderingtraderexpressdelivery.core.WanderingTraderExpressDelivery;
 import com.ddd.wanderingtraderexpressdelivery.utils.LoggerUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -15,6 +21,7 @@ import java.util.*;
  * 事件处理器 - 处理玩家与钟的交互事件
  * 修复：彻底解决需要多次点击才能打开GUI的问题
  * 修正：添加防重复机制，防止同一tick内重复处理同一玩家的事件
+ * 修改：支持自定义消耗物品，显示具体需求物品
  */
 public class EventHandler {
 
@@ -62,6 +69,7 @@ public class EventHandler {
     /**
      * 验证交互是否有效
      * 修复：简化条件判断，确保所有条件正确检查
+     * ✅ 修改：支持自定义消耗物品，显示具体需求物品
      */
     private boolean isValidInteraction(Player player, Level level, PlayerInteractEvent.RightClickBlock event) {
         // 检查主世界
@@ -79,15 +87,36 @@ public class EventHandler {
             return false;
         }
 
-        // 检查主手持绿宝石
-        boolean hasEmerald = player.getMainHandItem().getItem() == Items.EMERALD;
-
-        if (!hasEmerald) {
-            LoggerUtil.debug("玩家未持绿宝石: 玩家={}", player.getName().getString());
+        // ✅ 修改：检查玩家是否持有配置要求的物品
+        if (!hasRequiredCostItem(player)) {
+            // 消息将在hasRequiredCostItem方法中发送
             return false;
         }
 
         LoggerUtil.debug("交互验证通过: 玩家={}", player.getName().getString());
         return true;
+    }
+
+    /**
+     * ✅ 修改：检查玩家是否持有配置要求的物品
+     * 如果玩家没有持有任何配置中的物品，发送详细需求消息
+     * @param player 玩家实例
+     * @return 是否持有要求的物品
+     */
+    private boolean hasRequiredCostItem(Player player) {
+        // 使用Config中的辅助方法检查玩家是否持有任何配置物品
+        if (Config.hasAnyCostItem(player)) {
+            return true;
+        }
+
+        // 玩家没有持有任何配置物品，发送详细需求消息
+        String requiredItems = Config.getRequiredCostItemsDisplayString();
+        player.displayClientMessage(
+                Component.translatable("message.wandering_trader_express_delivery.need_cost_item_detail", requiredItems),
+                false
+        );
+
+        LoggerUtil.debug("玩家未持有配置中指定的消耗物品，需要: {}", requiredItems);
+        return false;
     }
 }

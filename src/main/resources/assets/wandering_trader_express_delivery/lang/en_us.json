@@ -15,6 +15,10 @@
   "config.wandering_trader_express_delivery.bandit_mob_pool.tooltip": "Bandit mob pool configuration, format: modid:entity_id,weight,glowing\nExample:\n minecraft:pillager,40,true\n youmod:your_bandit,50,true",
   "config.wandering_trader_express_delivery.reload_mob_pool_on_spawn": "Reload Mob Pool On Spawn",
   "config.wandering_trader_express_delivery.reload_mob_pool_on_spawn.tooltip": "Whether to reload the mob pool configuration every time bandits are spawned",
+
+  "config.wandering_trader_express_delivery.gui_cost_items": "GUI Cost Items",
+  "config.wandering_trader_express_delivery.gui_cost_items.tooltip": "Items required to open the GUI, format: modid:item_id,amount\nExample:\n minecraft:emerald,1 (default - 1 emerald)\n minecraft:diamond,2 (requires 2 diamonds)\n minecraft:gold_ingot,5 (requires 5 gold ingots)\nNote: Player can hold any configured item in main or off hand",
+
   "config.wandering_trader_express_delivery.enable_debug_logs": "Enable Debug Logs",
   "config.wandering_trader_express_delivery.enable_info_logs": "Enable Info Logs",
   "config.wandering_trader_express_delivery.enable_warn_logs": "Enable Warn Logs",
@@ -33,7 +37,10 @@
   "message.wandering_trader_express_delivery.trader_generation_failed": "Wandering Trader generation failed",
 
   "message.wandering_trader_express_delivery.only_overworld": "Express delivery service can only be used in the Overworld",
-  "message.wandering_trader_express_delivery.need_emerald": "Emerald required to start delivery",
+
+  "message.wandering_trader_express_delivery.need_cost_item": "Required item needed to start delivery (check config)",
+  "message.wandering_trader_express_delivery.need_cost_item_detail": "You need to hold one of these items: %s",
+
   "message.wandering_trader_express_delivery.active_delivery": "Cannot call a Wandering Trader yet",
   "message.wandering_trader_express_delivery.active_delivery_new": "You have a delivery in progress, cannot start a new one",
   "message.wandering_trader_express_delivery.trade_list_failed": "Trade list generation failed, please try again later",

@@ -1,5 +1,10 @@
 package com.ddd.wanderingtraderexpressdelivery.core;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.Arrays;
@@ -8,6 +13,7 @@ import java.util.List;
 /**
  * 配置管理器 - 处理所有模组配置项
  * 新增：添加完整的日志输出控制开关，包括ERROR级别
+ * 新增：GUI消耗物品自定义配置
  */
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
@@ -46,6 +52,20 @@ public class Config {
                             "minecraft:witch,20,true",
                             "minecraft:evoker,10,true"
                     ),
+                    obj -> obj instanceof String);
+
+    // ✅ 新增：GUI消耗物品自定义配置 - 与自定义怪物格式类似
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> GUI_COST_ITEMS = BUILDER
+            .comment("打开GUI时需要消耗的物品配置，格式: modid:item_id,数量",
+                    "示例:",
+                    "  minecraft:emerald,1 (默认 - 1个绿宝石)",
+                    "  minecraft:diamond,2 (需要2个钻石)",
+                    "  minecraft:gold_ingot,5 (需要5个金锭)",
+                    "注意：玩家主手或副手持有任意一种配置的物品即可",
+                    "如果配置多个物品，玩家只需满足其中一个即可")
+            .translation("config.wandering_trader_express_delivery.gui_cost_items")
+            .defineList("guiCostItems",
+                    Arrays.asList("minecraft:emerald,1"), // 默认：1个绿宝石
                     obj -> obj instanceof String);
 
     public static final ModConfigSpec.BooleanValue RELOAD_MOB_POOL_ON_SPAWN = BUILDER
@@ -91,6 +111,9 @@ public class Config {
 
     public static List<? extends String> getBanditMobPool() {return BANDIT_MOB_POOL.get();}
 
+    // ✅ 新增：获取GUI消耗物品配置
+    public static List<? extends String> getGuiCostItems() {return GUI_COST_ITEMS.get();}
+
     public static boolean shouldReloadMobPoolOnSpawn() {return RELOAD_MOB_POOL_ON_SPAWN.get();}
 
     // ✅ 完整的日志开关获取方法
@@ -129,5 +152,102 @@ public class Config {
      */
     public static long minutesToTicks(double minutes) {
         return (long) (minutes * 60 * 20);
+    }
+
+    /**
+     * ✅ 新增：获取需求物品的显示名称列表
+     * 用于在消息中显示玩家需要哪些物品
+     * @return 格式化后的需求物品字符串，如"绿宝石 x1 或 钻石 x2"
+     */
+    public static String getRequiredCostItemsDisplayString() {
+        List<? extends String> costItemsConfig = getGuiCostItems();
+        if (costItemsConfig.isEmpty()) {
+            // 默认配置
+            return "null";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < costItemsConfig.size(); i++) {
+            String configEntry = costItemsConfig.get(i);
+            try {
+                // 解析格式: modid:item_id,数量
+                String[] parts = configEntry.split(",");
+                if (parts.length != 2) continue;
+
+                String itemId = parts[0].trim();
+                int requiredCount = Integer.parseInt(parts[1].trim());
+
+                // 获取物品
+                ResourceLocation itemRes = ResourceLocation.tryParse(itemId);
+                if (itemRes == null) continue;
+
+                Item item = BuiltInRegistries.ITEM.get(itemRes);
+                if (item == null) continue;
+
+                // 获取物品的显示名称
+                String displayName = item.getDescription().getString();
+
+                if (i > 0) {
+                    // 添加分隔符（使用"或"）
+                    sb.append(" 或 ");
+                }
+                sb.append(displayName).append(" x").append(requiredCount);
+
+            } catch (Exception e) {
+                // 忽略解析错误
+            }
+        }
+
+        // 如果没有有效配置，返回默认
+        if (sb.length() == 0) {
+            return "null";
+        }
+
+        return sb.toString();
+    }
+
+    /**
+     * ✅ 新增：检查玩家是否持有任何配置中的物品
+     * @param player 玩家实例
+     * @return 是否持有任何配置中的物品
+     */
+    public static boolean hasAnyCostItem(net.minecraft.world.entity.player.Player player) {
+        List<? extends String> costItemsConfig = getGuiCostItems();
+        if (costItemsConfig.isEmpty()) {
+            // 默认配置：检查绿宝石
+            return player.getMainHandItem().getItem() == Items.EMERALD ||
+                    player.getOffhandItem().getItem() == Items.EMERALD;
+        }
+
+        // 解析配置并检查玩家手持物品
+        for (String configEntry : costItemsConfig) {
+            try {
+                String[] parts = configEntry.split(",");
+                if (parts.length != 2) continue;
+
+                String itemId = parts[0].trim();
+                int requiredCount = Integer.parseInt(parts[1].trim());
+
+                ResourceLocation itemRes = ResourceLocation.tryParse(itemId);
+                if (itemRes == null) continue;
+
+                Item item = BuiltInRegistries.ITEM.get(itemRes);
+                if (item == null) continue;
+
+                // 检查主手和副手
+                ItemStack mainHand = player.getMainHandItem();
+                ItemStack offHand = player.getOffhandItem();
+
+                if ((mainHand.getItem() == item && mainHand.getCount() >= requiredCount) ||
+                        (offHand.getItem() == item && offHand.getCount() >= requiredCount)) {
+                    return true;
+                }
+
+            } catch (Exception e) {
+                // 忽略解析错误
+            }
+        }
+
+        return false;
     }
 }

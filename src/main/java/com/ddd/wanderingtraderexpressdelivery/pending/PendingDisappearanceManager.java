@@ -37,7 +37,6 @@ public class PendingDisappearanceManager {
     // 事件处理器实例：分别处理4种类型的消失事件
     private final TradeListExpirationEvent tradeListExpirationEvent = new TradeListExpirationEvent();
     private final DeliveryExpirationEvent deliveryExpirationEvent = new DeliveryExpirationEvent();
-    private final WanderingTraderExpirationEvent wanderingTraderExpirationEvent = new WanderingTraderExpirationEvent();
     private final BanditExpirationEvent banditExpirationEvent = new BanditExpirationEvent();
 
     /**
@@ -205,7 +204,6 @@ public class PendingDisappearanceManager {
         return switch (event.type) {
             case 1 -> tradeListExpirationEvent.handleEvent(event, this, currentTime);
             case 2 -> deliveryExpirationEvent.handleEvent(event, this, currentTime);
-            case 3 -> wanderingTraderExpirationEvent.handleEvent(event, this, currentTime);
             case 5 -> banditExpirationEvent.handleEvent(event, this, currentTime);
             default -> false;
         };
@@ -458,7 +456,10 @@ public class PendingDisappearanceManager {
      */
     public void clearNonPersistentData() {
         // 清空类型3（流浪商人）数据，这些不需要持久化
-        disappearanceQueues.get(3).clear();
+        CopyOnWriteArrayList<PendingDisappearanceEvent> queue3 = disappearanceQueues.get(3);
+        if (queue3 != null) {
+            queue3.clear();
+        }
 
         // 清空实体数据
         playerEntityData.clear();

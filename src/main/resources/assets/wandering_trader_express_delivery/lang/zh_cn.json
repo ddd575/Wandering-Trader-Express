@@ -15,6 +15,10 @@
   "config.wandering_trader_express_delivery.bandit_mob_pool.tooltip": "劫匪MOB池配置，格式: modid:entity_id,权重,是否发光\n示例:\n minecraft:pillager,40,true\n youmod:your_bandit,50,true",
   "config.wandering_trader_express_delivery.reload_mob_pool_on_spawn": "重载MOB池配置",
   "config.wandering_trader_express_delivery.reload_mob_pool_on_spawn.tooltip": "是否在每次生成劫匪时重载MOB池配置",
+
+  "config.wandering_trader_express_delivery.gui_cost_items": "GUI消耗物品",
+  "config.wandering_trader_express_delivery.gui_cost_items.tooltip": "打开GUI需要消耗的物品配置，格式: modid:item_id,数量\n示例:\n minecraft:emerald,1 (默认 - 1个绿宝石)\n minecraft:diamond,2 (需要2个钻石)\n minecraft:gold_ingot,5 (需要5个金锭)\n注意：玩家主手或副手持有任意一种配置的物品即可",
+
   "config.wandering_trader_express_delivery.enable_debug_logs": "启用调试日志",
   "config.wandering_trader_express_delivery.enable_info_logs": "启用信息日志",
   "config.wandering_trader_express_delivery.enable_warn_logs": "启用警告日志",
@@ -33,7 +37,9 @@
   "message.wandering_trader_express_delivery.trader_generation_failed": "流浪商人生成失败",
 
   "message.wandering_trader_express_delivery.only_overworld": "只能在主世界使用快递服务",
-  "message.wandering_trader_express_delivery.need_emerald": "需要绿宝石才能开始快递",
+  "message.wandering_trader_express_delivery.need_cost_item": "需要持有指定物品才能开始快递（查看配置）",
+  "message.wandering_trader_express_delivery.need_cost_item_detail": "您需要持有以下物品之一：%s",
+
   "message.wandering_trader_express_delivery.active_delivery": "现在还没法呼叫流浪商人",
   "message.wandering_trader_express_delivery.active_delivery_new": "您有快递正在进行中，无法开始新的快递",
   "message.wandering_trader_express_delivery.trade_list_failed": "交易列表生成失败，请稍后再试",

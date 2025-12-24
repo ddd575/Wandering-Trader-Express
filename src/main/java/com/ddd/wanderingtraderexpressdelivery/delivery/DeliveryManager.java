@@ -5,9 +5,12 @@ import com.ddd.wanderingtraderexpressdelivery.core.WanderingTraderExpressDeliver
 import com.ddd.wanderingtraderexpressdelivery.utils.CommonUtils;
 import com.ddd.wanderingtraderexpressdelivery.utils.LoggerUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -184,13 +187,9 @@ public class DeliveryManager {
             return false;
         }
 
-        // 检查绿宝石（非创造模式）
-        if (!player.isCreative() && !consumeEmerald(player)) {
-            // 使用国际化翻译键
-            player.displayClientMessage(
-                    Component.translatable("message.wandering_trader_express_delivery.need_emerald"),
-                    false
-            );
+        // ✅ 修改：检查自定义消耗物品（非创造模式）
+        if (!player.isCreative() && !consumeCustomCostItem(player)) {
+            // 不再在这里发送消息，消息已在consumeCustomCostItem中发送
             return false;
         }
 
@@ -198,11 +197,84 @@ public class DeliveryManager {
     }
 
     /**
-     * 消耗绿宝石
+     * ✅ 修改：消耗自定义配置的物品
+     * 从配置中读取GUI_COST_ITEMS，检查玩家主手或副手是否持有配置中的任意一种物品
+     * 如果持有，消耗相应数量；如果不持有，发送详细需求消息
+     * @param player 玩家实例
+     * @return 是否成功消耗物品
+     */
+    private boolean consumeCustomCostItem(Player player) {
+        // 获取配置中的消耗物品列表
+        List<? extends String> costItemsConfig = Config.getGuiCostItems();
+        if (costItemsConfig.isEmpty()) {
+            LoggerUtil.warn("GUI消耗物品配置为空，使用默认绿宝石");
+            return consumeDefaultEmerald(player);
+        }
+
+        // 解析配置并检查玩家手持物品
+        for (String configEntry : costItemsConfig) {
+            try {
+                // 解析格式: modid:item_id,数量
+                String[] parts = configEntry.split(",");
+                if (parts.length != 2) {
+                    LoggerUtil.warn("无效的GUI消耗物品配置格式: {}，应为'modid:item_id,数量'", configEntry);
+                    continue;
+                }
+
+                String itemId = parts[0].trim();
+                int requiredCount = Integer.parseInt(parts[1].trim());
+
+                // 获取物品
+                ResourceLocation itemRes = ResourceLocation.tryParse(itemId);
+                if (itemRes == null) {
+                    LoggerUtil.warn("无效的物品ID格式: {}", itemId);
+                    continue;
+                }
+
+                Item item = BuiltInRegistries.ITEM.get(itemRes);
+                if (item == null) {
+                    LoggerUtil.warn("未找到物品: {}", itemId);
+                    continue;
+                }
+
+                // 检查主手
+                ItemStack mainHand = player.getMainHandItem();
+                if (mainHand.getItem() == item && mainHand.getCount() >= requiredCount) {
+                    mainHand.shrink(requiredCount);
+                    LoggerUtil.info("消耗 {} 个 {} (主手)", requiredCount, itemId);
+                    return true;
+                }
+
+                // 检查副手
+                ItemStack offHand = player.getOffhandItem();
+                if (offHand.getItem() == item && offHand.getCount() >= requiredCount) {
+                    offHand.shrink(requiredCount);
+                    LoggerUtil.info("消耗 {} 个 {} (副手)", requiredCount, itemId);
+                    return true;
+                }
+
+            } catch (Exception e) {
+                LoggerUtil.warn("解析GUI消耗物品配置失败: {}，错误: {}", configEntry, e.getMessage());
+            }
+        }
+
+        // 没有匹配的配置物品，发送详细需求消息
+        String requiredItems = Config.getRequiredCostItemsDisplayString();
+        player.displayClientMessage(
+                Component.translatable("message.wandering_trader_express_delivery.need_cost_item_detail", requiredItems),
+                false
+        );
+
+        LoggerUtil.debug("玩家未持有配置中指定的消耗物品，需要: {}", requiredItems);
+        return false;
+    }
+
+    /**
+     * 默认消耗绿宝石（兼容旧配置）
      * @param player 玩家实例
      * @return 是否成功消耗绿宝石
      */
-    private boolean consumeEmerald(Player player) {
+    private boolean consumeDefaultEmerald(Player player) {
         if (player.getMainHandItem().getItem() == net.minecraft.world.item.Items.EMERALD) {
             player.getMainHandItem().shrink(1);
             return true;
@@ -210,6 +282,12 @@ public class DeliveryManager {
             player.getOffhandItem().shrink(1);
             return true;
         }
+
+        // 未持有绿宝石，发送消息
+        player.displayClientMessage(
+                Component.translatable("message.wandering_trader_express_delivery.need_cost_item_detail", "绿宝石 x1"),
+                false
+        );
         return false;
     }
 

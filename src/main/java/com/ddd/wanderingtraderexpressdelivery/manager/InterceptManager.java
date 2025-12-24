@@ -63,7 +63,7 @@ public class InterceptManager {
         level.addFreshEntity(trader);
 
         sendArrivalMessage(delivery.playerId);
-        registerTraderDisappearance(delivery.playerId, level.getGameTime(), trader);
+        trader.setDespawnDelay((int) (Config.getHalfDeliveryDisappearTime()*20*60));
     }
 
 
@@ -633,25 +633,6 @@ public class InterceptManager {
             LoggerUtil.info("获取劫匪掉落物: ID={}, 物品数量={}", banditId, loot.size());
         }
         return loot;
-    }
-
-    /**
-     * 注册流浪商人消失事件
-     */
-    private void registerTraderDisappearance(UUID playerId, long currentTime, WanderingTrader trader) {
-        double disappearTimeMinutes = Config.getHalfDeliveryDisappearTime();
-        long disappearTime = currentTime + Config.minutesToTicks(disappearTimeMinutes);
-
-        WanderingTraderExpressDelivery.pendingDisappearanceManager.addPendingDisappearance(
-                playerId, disappearTime, 3
-        );
-
-        WanderingTraderExpressDelivery.pendingDisappearanceManager.storeEntityData(
-                playerId, trader.getId(), 3
-        );
-
-        LoggerUtil.debug("注册流浪商人消失事件: 玩家={}, 消失时间={} ticks ({}分钟)",
-                playerId, disappearTime, disappearTimeMinutes);
     }
 
     /**
